@@ -176,7 +176,7 @@ If $R$ is reflexive then $S$ is reflexive.
 Is the theorem correct?  Try to prove it in Lean. If you can’t prove it, see if you can find a counterexample.
 
 ```lean
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_5_1_15a
     {A B : Type} (f : A → B) (R : BinRel A) (S : BinRel B)
     (h : ∀ (x y : B), S x y ↔ ∃ (u v : A), f u = x ∧ f v = y ∧ R u v) :
@@ -200,7 +200,7 @@ Suppose $R$ is transitive.  Let $x$, $y$, and $z$ be arbitrary elements of $B$. 
 Find the mistake in the proof by attempting to write the proof in Lean.  Is the theorem correct?
 
 ```lean
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_5_1_15c
     {A B : Type} (f : A → B) (R : BinRel A) (S : BinRel B)
     (h : ∀ (x y : B), S x y ↔ ∃ (u v : A), f u = x ∧ f v = y ∧ R u v) :

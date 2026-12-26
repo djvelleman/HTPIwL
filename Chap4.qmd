@@ -230,7 +230,7 @@ theorem Exercise_4_2_9b {A B C : Type} (R : Set (A × B))
 
 ::: {.numex arguments="3"}
 ```lean
---Fill in the blank to get a correct theorem and then prove the theorem
+--Fill in the blank to get a correct theorem and then prove the theorem.
 theorem Exercise_4_2_9c {A B C : Type} (R : Set (A × B))
     (S : Set (B × C)) : ___ → Ran (comp S R) = Ran S := sorry
 ```
@@ -257,7 +257,7 @@ Suppose $(a, c) \in (S \setmin T) \circ R$. Then we can choose some $b \in B$ su
 Find the mistake in the proof by attempting to write the proof in Lean:
 
 ```lean
---You won't be able to complete this proof
+--You won't be able to complete this proof.
 theorem Exercise_4_2_12b {A B C : Type}
     (R : Set (A × B)) (S T : Set (B × C)) :
     comp (S \ T) R ⊆ (comp S R) \ (comp T R) := sorry
@@ -266,7 +266,7 @@ theorem Exercise_4_2_12b {A B C : Type}
 6\. Is the following theorem correct?  Try to prove it in Lean.  If you can't prove it, see if you can find a counterexample.
 
 ```lean
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_2_14c {A B C : Type}
     (R : Set (A × B)) (S T : Set (B × C)) :
     comp (S ∩ T) R = (comp S R) ∩ (comp T R) := sorry
@@ -275,7 +275,7 @@ theorem Exercise_4_2_14c {A B C : Type}
 7\. Is the following theorem correct?  Try to prove it in Lean.  If you can't prove it, see if you can find a counterexample.
 
 ```lean
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_2_14d {A B C : Type}
     (R : Set (A × B)) (S T : Set (B × C)) :
     comp (S ∪ T) R = (comp S R) ∪ (comp T R) := sorry
@@ -443,7 +443,7 @@ In the next three exercises, determine whether or not the theorem is correct.
 
 ::: {.numex arguments="8"}
 ```lean
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_3_13b {A : Type}
     (R1 R2 : BinRel A) (h1 : symmetric R1) (h2 : symmetric R2) :
     symmetric (RelFromExt ((extension R1) ∪ (extension R2))) := sorry
@@ -452,7 +452,7 @@ theorem Exercise_4_3_13b {A : Type}
 
 ::: {.numex arguments="9"}
 ```lean
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_3_13c {A : Type}
     (R1 R2 : BinRel A) (h1 : transitive R1) (h2 : transitive R2) :
     transitive (RelFromExt ((extension R1) ∪ (extension R2))) := sorry
@@ -461,7 +461,7 @@ theorem Exercise_4_3_13c {A : Type}
 
 ::: {.numex arguments="10"}
 ```lean
---You might not be able to complete this proof
+--You might not be able to complete this proof.
 theorem Exercise_4_3_19 {A : Type} (R : BinRel A) (S : BinRel (Set A))
     (h : ∀ (X Y : Set A), S X Y ↔ ∃ (x y : A), x ∈ X ∧ y ∈ Y ∧ R x y) :
     transitive R → transitive S := sorry
@@ -644,7 +644,7 @@ theorem Theorem_4_4_6_1 {A : Type} (R : BinRel A) (B : Set A) (b : A)
 
 ::: {.numex arguments="3"}
 ```lean
---If F is a set of sets, then ⋃₀ F is the lub of F in the subset ordering
+--If F is a set of sets, then ⋃₀ F is the lub of F in the subset ordering.
 theorem Theorem_4_4_11 {A : Type} (F : Set (Set A)) :
     lub (sub A) (⋃₀ F) F := sorry
 ```

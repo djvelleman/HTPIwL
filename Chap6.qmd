@@ -1602,7 +1602,7 @@ theorem Theorem_6_4_5 :
 
 ::: {.numex arguments="1"}
 ```lean
---Hint: Use Exercise_6_1_16a1 and Exercise_6_1_16a2.
+--Hint: Use Exercise_6_1_16a1 and Exercise_6_1_16a2
 --from the exercises of Section 6.1.
 lemma sq_even_iff_even (n : Nat) :
     nat_even (n * n) ↔ nat_even n := sorry
@@ -1611,7 +1611,7 @@ lemma sq_even_iff_even (n : Nat) :
 
 ::: {.numex arguments="2"}
 ```lean
---This theorem proves that the square root of 6 is irrational
+--This theorem proves that the square root of 6 is irrational.
 theorem Exercise_6_4_4a :
     ¬∃ (q p : Nat), p * p = 6 * (q * q) ∧ q ≠ 0 := sorry
 ```
@@ -1896,7 +1896,7 @@ Here is an incorrect informal argument that `cumul_image2 f B` is closed under `
 Find the mistake in this informal argument by trying to turn it into a proof in Lean:
 
 ```lean
---You won't be able to complete this proof
+--You won't be able to complete this proof.
 theorem Exercise_6_5_6 {A : Type} (f : A → A → A) (B : Set A) :
     closed2 f (cumul_image2 f B) := sorry
 ```

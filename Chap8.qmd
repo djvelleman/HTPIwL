@@ -49,7 +49,7 @@ lemma fnz_even (k : Nat) : fnz (2 * k) = ↑k := by
   have h2 : 0 < 2 := by linarith
   show fnz (2 * k) = ↑k from
     calc fnz (2 * k)
-      _ = ↑(2 * k / 2) := if_pos h1
+      _ = ↑(2 * k / 2) := ite_eq_left h1
       _ = ↑k := by rw [Nat.mul_div_cancel_left k h2]
   done
 
@@ -523,27 +523,25 @@ theorem set_nat_ctble (A : Set Nat) : ctble A := by
   done
 ```
 
-As a consequence of our last theorem, we will get another characterization of countability: a type is countable if and only if it is equinumerous with some set of natural numbers.  A finite type is equinumerous with the set `I n`, for some natural number `n`.  But what set of natural numbers is a denumerable type equinumerous with?  The obvious choice is the set of all natural numbers.  We might call it the *universal set* for the type `Nat`.  It will be convenient to have notation for the universal set of any type.  It is not hard to show that any type is equinumerous with its universal set.  We leave one lemma for the proof as an exercise for you:
+As a consequence of our last theorem, we will get another characterization of countability: a type is countable if and only if it is equinumerous with some set of natural numbers.  A finite type is equinumerous with the set `I n`, for some natural number `n`.  But what set of natural numbers is a denumerable type equinumerous with?  The obvious choice is the set of all natural numbers.  We might call it the *universal set* for the type `Nat`.  In Lean, the universal set for any type is the set of all objects of that type, and it is denoted `Set.univ`.  The type in question is an implicit argument to `Set.univ`, and in most contexts Lean can figure out what type to use.  But if you want to specify that you want the universal set for some type `U`, you can write `@Set.univ U`.  Thus, by definition we have `@Set.univ U = {x : U | True}`.  It is not hard to show that any type is equinumerous with its universal set.  We leave one lemma for the proof as an exercise for you.  (Note that in the statement of the lemma `univ_equinum_type` below, Lean is unable to determine the type for the universal set, so we have to specify it explicitly.)
 
 ```lean
-def Univ (U : Type) : Set U := {x : U | True}
-
-lemma elt_univ {U : Type} (x : U) : x ∈ Univ U := by
+lemma elt_univ {U : Type} (x : U) : x ∈ Set.univ := by
   define   --Goal : True
   trivial
   done
 
 lemma onto_iff_range_eq_univ {U V : Type} (f : U → V) :
-    onto f ↔ range f = Univ V := sorry
+    onto f ↔ range f = Set.univ := sorry
 
-lemma univ_equinum_type (U : Type) : Univ U ∼ U := by
+lemma univ_equinum_type (U : Type) : @Set.univ U ∼ U := by
   set f : U → U := id
   have h1 : one_to_one f := id_one_one U
   have h2 : onto f := id_onto U
-  rewrite [onto_iff_range_eq_univ] at h2  --h2 : range f = Univ U
+  rewrite [onto_iff_range_eq_univ] at h2  --h2 : range f = Set.univ
   have h3 : U ∼ range f := equinum_range h1
   rewrite [h2] at h3
-  show Univ U ∼ U from Theorem_8_1_3_2 h3
+  show Set.univ ∼ U from Theorem_8_1_3_2 h3
   done
 ```
 
@@ -567,9 +565,9 @@ theorem ctble_iff_set_nat_equinum (U : Type) :
       done
     · -- Case 2. h1 : denum U
       rewrite [denum_def] at h1  --h1 : Nat ∼ U
-      have h2 : Univ Nat ∼ Nat := univ_equinum_type Nat
-      apply Exists.intro (Univ Nat)
-      show Univ Nat ∼ U from Theorem_8_1_3_3 h2 h1
+      have h2 : Set.univ ∼ Nat := univ_equinum_type Nat
+      apply Exists.intro (Set.univ)
+      show Set.univ ∼ U from Theorem_8_1_3_3 h2 h1
       done
     done
   · -- (←)
@@ -595,10 +593,10 @@ noncomputable def func_extend {U V : Type} {A : Set U}
   if test : u ∈ A then f (Subtype_elt test) else v
 
 lemma fe_elt {U V : Type} {A : Set U} (f : A → V) (v : V) (a : A) :
-    func_extend f v a.val = f a := dif_pos a.property
+    func_extend f v a.val = f a := dite_eq_left a.property
 ```
 
-Notice that in the definition of `func_extend`, we gave an identifier to the test in the `if` clause, so that we could refer to that test in the `then` clause.  As a result, the if-then-else expression in the definition is what is called a *dependent* if-then-else.  The proof of the lemma `fe_elt` uses the theorem `dif_pos`, which is just like `if_pos`, but for dependent if-then-else expressions.  (Of course, `dif_neg` is the dependent version of `if_neg`.)
+Notice that in the definition of `func_extend`, we gave an identifier to the test in the `if` clause, so that we could refer to that test in the `then` clause.  As a result, the if-then-else expression in the definition is what is called a *dependent* if-then-else.  The proof of the lemma `fe_elt` uses the theorem `dite_eq_left`, which is just like `ite_eq_left`, but for dependent if-then-else expressions.  (Of course, `dite_eq_right` is the dependent version of `ite_eq_right`.)
 
 The sense in which `func_to_type` and `func_extend` reverse `func_to_range` and `func_restrict` is given by the following examples.  We leave the proof of the second as an exercise for you:
 
@@ -630,7 +628,7 @@ Just as `func_to_type` and `func_extend` can be thought of as reversing `func_to
 
 ```lean
 theorem type_to_type_of_equinum {U V : Type} {A : Set U} {B : Set V}
-    (h : A ∼ B) (v : V) :
+    (v : V) (h : A ∼ B) :
     ∃ (f : U → V), one_one_on f A ∧ image f A = B := by
   obtain (g : A → B) (h1 : one_to_one g ∧ onto g) from h
   set gtt : A → V := func_to_type g
@@ -672,7 +670,7 @@ theorem Theorem_8_1_5_1_to_2 {U : Type} {A : Set U} (h : ctble A) :
   rewrite [ctble_iff_set_nat_equinum] at h  --h : ∃ (J : Set Nat), J ∼ A
   obtain (J : Set Nat) (h3 : J ∼ A) from h
   obtain (f : Nat → U) (h4 : one_one_on f J ∧ image f J = A) from
-    type_to_type_of_equinum h3 a
+    type_to_type_of_equinum a h3
   apply Exists.intro f                      --Goal : A ⊆ range f
   fix y : U
   assume h5 : y ∈ A
@@ -884,7 +882,7 @@ example {U V : Type} (f : U → V) : range f = Ran (graph f) := sorry
 ::: {.numex arguments="6"}
 ```lean
 lemma onto_iff_range_eq_univ {U V : Type} (f : U → V) :
-    onto f ↔ range f = Univ V := sorry
+    onto f ↔ range f = Set.univ := sorry
 ```
 :::
 
@@ -902,18 +900,26 @@ theorem Exercise_8_1_1_b : denum {n : Int | even n} := sorry
 
 ::: {.numex arguments="9"}
 ```lean
+theorem equinum_iff_type_to_type {U V : Type}
+    (v : V) (A : Set U) (B : Set V) :
+    A ∼ B ↔ ∃ (f : U → V), one_one_on f A ∧ image f A = B := sorry
+```
+:::
+
+::: {.numex arguments="10"}
+```lean
 theorem equinum_iff_inverse_pair (U V : Type) :
     U ∼ V ↔ ∃ (f : U → V) (g : V → U), f ∘ g = id ∧ g ∘ f = id := sorry
 ```
 :::
 
-10\. Notice that if `f` is a function from `U` to `V`, then for every `X` of type `Set U`, `image f X` has type `Set V`.  Therefore `image f` is a function from `Set U` to `Set V`.
+11\. Notice that if `f` is a function from `U` to `V`, then for every `X` of type `Set U`, `image f X` has type `Set V`.  Therefore `image f` is a function from `Set U` to `Set V`.
 ```lean
 lemma image_comp_id {U V : Type} {f : U → V} {g : V → U}
     (h : g ∘ f = id) : (image g) ∘ (image f) = id := sorry
 ```
 
-::: {.numex arguments="11"}
+::: {.numex arguments="12"}
 ```lean
 theorem Exercise_8_1_5_1 {U V : Type}
     (h : U ∼ V) : Set U ∼ Set V := sorry
@@ -932,35 +938,35 @@ def val_image {U : Type} (A : Set U) (X : Set A) : Set U :=
 
 The next three exercises ask you to prove properties of this function.
 
-::: {.numex arguments="12"}
+::: {.numex arguments="13"}
 ```lean
 lemma subset_of_val_image_eq {U : Type} {A : Set U} {X1 X2 : Set A}
     (h : val_image A X1 = val_image A X2) : X1 ⊆ X2 := sorry
 ```
 :::
 
-::: {.numex arguments="13"}
+::: {.numex arguments="14"}
 ```lean
 lemma val_image_one_one {U : Type} (A : Set U) :
     one_to_one (val_image A) := sorry
 ```
 :::
 
-::: {.numex arguments="14"}
+::: {.numex arguments="15"}
 ```lean
 lemma range_val_image {U : Type} (A : Set U) :
     range (val_image A) = 𝒫 A := sorry
 ```
 :::
 
-::: {.numex arguments="15"}
+::: {.numex arguments="16"}
 ```lean
 lemma Set_equinum_powerset {U : Type} (A : Set U) :
     Set A ∼ 𝒫 A := sorry
 ```
 :::
 
-::: {.numex arguments="16"}
+::: {.numex arguments="17"}
 ```lean
 --Hint:  Use Exercise_8_1_5_1 and Set_equinum_powerset.
 theorem Exercise_8_1_5_2 {U V : Type} {A : Set U} {B : Set V}
@@ -968,28 +974,28 @@ theorem Exercise_8_1_5_2 {U V : Type} {A : Set U} {B : Set V}
 ```
 :::
 
-::: {.numex arguments="17"}
+::: {.numex arguments="18"}
 ```lean
 example (U V : Type) (A : Set U) (f : A → V) (v : V) :
     func_restrict (func_extend f v) A = f := sorry
 ```
 :::
 
-18\. We proved the implications in Theorem 8.1.5 for sets, but we could prove similar theorems for types.  Here is a version of `Theorem_8_1_5_3` for types.
+19\. We proved the implications in Theorem 8.1.5 for sets, but we could prove similar theorems for types.  Here is a version of `Theorem_8_1_5_3` for types.
 
 ```lean
 theorem Theorem_8_1_5_3_type {U : Type} :
     ctble U ↔ ∃ (f : U → Nat), one_to_one f := sorry
 ```
 
-::: {.numex arguments="19"}
+::: {.numex arguments="20"}
 ```lean
 theorem ctble_set_of_ctble_type {U : Type}
     (h : ctble U) (A : Set U) : ctble A := sorry
 ```
 :::
 
-::: {.numex arguments="20"}
+::: {.numex arguments="21"}
 ```lean
 theorem Exercise_8_1_17 {U : Type} {A B : Set U}
     (h1 : B ⊆ A) (h2 : ctble A) : ctble B := sorry
@@ -1115,7 +1121,7 @@ theorem remove_one_numElts {U : Type} {A : Set U} {n : Nat} {a : U}
   rewrite [numElts_def] at h1; rewrite [numElts_def]
     --h1 : I (n + 1) ∼ A;  Goal : I n ∼ ↑(A \ {a})
   obtain (f : Nat → U) (h3 : one_one_on f (I (n + 1)) ∧
-    image f (I (n + 1)) = A) from type_to_type_of_equinum h1 a
+    image f (I (n + 1)) = A) from type_to_type_of_equinum a h1
   rewrite [←h3.right] at h2
   obtain (k : Nat) (h4 : k ∈ I (n + 1) ∧ f k = a) from h2
   have h5 : ↑(I (n + 1) \ {k}) ∼ ↑(A \ {a}) :=
@@ -1331,43 +1337,44 @@ theorem Theorem_8_1_2_1_type {U V W X : Type}
   done
 ```
 
-Using coercions to subtypes, we can also apply this theorem to sets.  If `A`, `B`, `C`, and `D` are sets and we have `A ∼ B` and `C ∼ D`, then `Theorem_8_1_2_1_type` implies that `↑A × ↑C ∼ ↑B × ↑D`.  Unfortunately, Cartesian products of subtypes are somewhat inconvenient to work with.  It will turn out to be easier to work with subtypes of Cartesian products.  To make this possible, we define a Cartesian product operation on sets:
+Using coercions to subtypes, we can also apply this theorem to sets.  If `A`, `B`, `C`, and `D` are sets and we have `A ∼ B` and `C ∼ D`, then `Theorem_8_1_2_1_type` implies that `↑A × ↑C ∼ ↑B × ↑D`.  Unfortunately, Cartesian products of subtypes are somewhat inconvenient to work with.  It will turn out to be easier to use a Cartesian product operation that applies to sets.  Fortunately, Lean has such an operation, which is denoted `×ˢ`.  Suppose that `U` and `V` are types, `A` has type `Set U`, and `B` has type `Set V`.  Then `A ×ˢ B` is the set of all ordered pairs `(a, b)` such that `a ∈ A` and `b ∈ B`.  Notice that each element of `A ×ˢ B` has type `U × V`, so `A ×ˢ B` has type `Set (U × V)`.  In other words, we have:
+
+::: {.ind}
+```
+A ×ˢ B : Set (U × V),     A ×ˢ B = {(a, b) : U × V | a ∈ A ∧ b ∈ B}.
+```
+:::
+
+To type the superscript `s` after `×`, type `\^s`.  Thus, to type `×ˢ`, you can type `\times\^s` or `\x\^s`.  As usual, it will be convenient to have a lemma expressing the definition of `A ×ˢ B`:
 
 ```lean
-def set_prod {U V : Type} (A : Set U) (B : Set V) : Set (U × V) :=
-  {(a, b) : U × V | a ∈ A ∧ b ∈ B}
-
-notation:75 A:75 " ×ₛ " B:75 => set_prod A B
-
 lemma set_prod_def {U V : Type} (A : Set U) (B : Set V) (a : U) (b : V) :
-    (a, b) ∈ A ×ₛ B ↔ a ∈ A ∧ b ∈ B := by rfl
+    (a, b) ∈ A ×ˢ B ↔ a ∈ A ∧ b ∈ B := by rfl
 ```
 
-To type the subscript `s` after `×`, type `\_s`.  Thus, to type `×ₛ`, you can type `\times\_s` or `\x\_s`.  Notice that in the `notation` command that introduces the symbol `×ₛ`, we have used the number `75` in positions where we used `50` when defining the notation `∼`.  Without going into detail about exactly what the three occurrences of `50` and `75` mean, we will just say that this tells Lean that `×ₛ` is to be given higher precedence than `∼`, and as a result an expression like `A ∼ B ×ₛ C` will be interpreted as `A ∼ (B ×ₛ C)` rather than `(A ∼ B) ×ₛ C`.
-
-According to this definition, if `A` has type `Set U` and `B` has type `Set V`, then `A ×ₛ B` has type `Set (U × V)`, and therefore `↑(A ×ₛ B)` is a subtype of `U × V`.  There is an obvious correspondence between `↑(A ×ₛ B)` and `↑A × ↑B` that can be used to prove that they are equinumerous:
+Since `A ×ˢ B` has type `Set (U × V)`, we can coerce it to the type `↑(A ×ˢ B)`, which is a subtype of `U × V`.  There is an obvious correspondence between `↑(A ×ˢ B)` and `↑A × ↑B`, which can be used to prove that they are equinumerous:
 
 ```lean
 lemma elt_set_prod {U V : Type} {A : Set U} {B : Set V} (p : ↑A × ↑B) :
-    (p.1.val, p.2.val) ∈ A ×ₛ B := And.intro p.1.property p.2.property
+    (p.1.val, p.2.val) ∈ A ×ˢ B := And.intro p.1.property p.2.property
 
 def prod_type_to_prod_set {U V : Type}
-  (A : Set U) (B : Set V) (p : ↑A × ↑B) : ↑(A ×ₛ B) :=
+  (A : Set U) (B : Set V) (p : ↑A × ↑B) : ↑(A ×ˢ B) :=
   Subtype_elt (elt_set_prod p)
 
 def prod_set_to_prod_type {U V : Type}
-  (A : Set U) (B : Set V) (p : ↑(A ×ₛ B)) : ↑A × ↑B :=
+  (A : Set U) (B : Set V) (p : ↑(A ×ˢ B)) : ↑A × ↑B :=
   (Subtype_elt p.property.left, Subtype_elt p.property.right)
 
 lemma set_prod_equinum_type_prod {U V : Type} (A : Set U) (B : Set V) :
-    ↑(A ×ₛ B) ∼ (↑A × ↑B) := by
-  set F : ↑(A ×ₛ B) → ↑A × ↑B := prod_set_to_prod_type A B
-  set G : ↑A × ↑B → ↑(A ×ₛ B) := prod_type_to_prod_set A B
+    ↑(A ×ˢ B) ∼ (↑A × ↑B) := by
+  set F : ↑(A ×ˢ B) → ↑A × ↑B := prod_set_to_prod_type A B
+  set G : ↑A × ↑B → ↑(A ×ˢ B) := prod_type_to_prod_set A B
   have h1 : F ∘ G = id := by rfl
   have h2 : G ∘ F = id := by rfl
   have h3 : one_to_one F := Theorem_5_3_3_1 F G h2
   have h4 : onto F := Theorem_5_3_3_2 F G h1
-  show ↑(A ×ₛ B) ∼ (↑A × ↑B) from Exists.intro F (And.intro h3 h4)
+  show ↑(A ×ˢ B) ∼ (↑A × ↑B) from Exists.intro F (And.intro h3 h4)
   done
 ```
 
@@ -1376,13 +1383,13 @@ Using this lemma we can now prove a more convenient set version of the first par
 ```lean
 theorem Theorem_8_1_2_1_set
     {U V W X : Type} {A : Set U} {B : Set V} {C : Set W} {D : Set X}
-    (h1 : A ∼ B) (h2 : C ∼ D) : A ×ₛ C ∼ B ×ₛ D := by
-  have h3 : ↑(A ×ₛ C) ∼ (↑A × ↑C) := set_prod_equinum_type_prod A C
+    (h1 : A ∼ B) (h2 : C ∼ D) : A ×ˢ C ∼ B ×ˢ D := by
+  have h3 : ↑(A ×ˢ C) ∼ (↑A × ↑C) := set_prod_equinum_type_prod A C
   have h4 : (↑A × ↑C) ∼ (↑B × ↑D) := Theorem_8_1_2_1_type h1 h2
-  have h5 : ↑(B ×ₛ D) ∼ (↑B × ↑D) := set_prod_equinum_type_prod B D
-  have h6 : (↑B × ↑D) ∼ ↑(B ×ₛ D) := Theorem_8_1_3_2 h5
-  have h7 : ↑(A ×ₛ C) ∼ (↑B × ↑D) := Theorem_8_1_3_3 h3 h4
-  show ↑(A ×ₛ C) ∼ ↑(B ×ₛ D) from Theorem_8_1_3_3 h7 h6
+  have h5 : ↑(B ×ˢ D) ∼ (↑B × ↑D) := set_prod_equinum_type_prod B D
+  have h6 : (↑B × ↑D) ∼ ↑(B ×ˢ D) := Theorem_8_1_3_2 h5
+  have h7 : ↑(A ×ˢ C) ∼ (↑B × ↑D) := Theorem_8_1_3_3 h3 h4
+  show ↑(A ×ˢ C) ∼ ↑(B ×ˢ D) from Theorem_8_1_3_3 h7 h6
   done
 ```
 
@@ -1390,12 +1397,12 @@ As explained in Section 7.4 of *HTPI*, a key fact used in the proof of Theorem 7
 
 ```lean
 theorem numElts_prod {U V : Type} {A : Set U} {B : Set V} {m n : Nat}
-    (h1 : numElts A m) (h2 : numElts B n) : numElts (A ×ₛ B) (m * n)
+    (h1 : numElts A m) (h2 : numElts B n) : numElts (A ×ˢ B) (m * n)
 ```
 
-Here's our plan for this proof:  The hypotheses `numElts A m` and `numElts B n` mean `I m ∼ A` and `I n ∼ B`.  Applying `Theorem_8_1_2_1_set` to these hypotheses, we can infer `I m ×ₛ I n ∼ A ×ₛ B`.  If we can prove that `I (m * n) ∼ I m ×ₛ I n`, then we'll be able to conclude `I (m * n) ∼ A ×ₛ B`, or in other words `numElts (A ×ₛ B) (m * n)`, as required.  Thus, the key to the proof is to show that `I (m * n) ∼ I m ×ₛ I n`.
+Here's our plan for this proof:  The hypotheses `numElts A m` and `numElts B n` mean `I m ∼ A` and `I n ∼ B`.  Applying `Theorem_8_1_2_1_set` to these hypotheses, we can infer `I m ×ˢ I n ∼ A ×ˢ B`.  If we can prove that `I (m * n) ∼ I m ×ˢ I n`, then we'll be able to conclude `I (m * n) ∼ A ×ˢ B`, or in other words `numElts (A ×ˢ B) (m * n)`, as required.  Thus, the key to the proof is to show that `I (m * n) ∼ I m ×ˢ I n`.
 
-To prove this, we'll define a function from `Nat` to `Nat × Nat` that maps `I (m * n)` to `I m ×ₛ I n`.  The function we will use maps a natural number `a` to the quotient and remainder when `a` is divided by `n`.
+To prove this, we'll define a function from `Nat` to `Nat × Nat` that maps `I (m * n)` to `I m ×ˢ I n`.  The function we will use maps a natural number `a` to the quotient and remainder when `a` is divided by `n`.
 
 ```lean
 def qr (n a : Nat) : Nat × Nat := (a / n, a % n)
@@ -1416,26 +1423,26 @@ lemma qr_one_one (n : Nat) : one_to_one (qr n) := by
   done
 
 lemma qr_image (m n : Nat) :
-    image (qr n) (I (m * n)) = (I m) ×ₛ (I n) := sorry
+    image (qr n) (I (m * n)) = (I m) ×ˢ (I n) := sorry
 
-lemma I_prod (m n : Nat) : I (m * n) ∼ I m ×ₛ I n := by
+lemma I_prod (m n : Nat) : I (m * n) ∼ I m ×ˢ I n := by
   rewrite [←qr_image m n]
   show I (m * n) ∼ image (qr n) (I (m * n)) from
     equinum_image (one_one_on_of_one_one (qr_one_one n) (I (m * n)))
   done
 
 theorem numElts_prod {U V : Type} {A : Set U} {B : Set V} {m n : Nat}
-    (h1 : numElts A m) (h2 : numElts B n) : numElts (A ×ₛ B) (m * n) := by
+    (h1 : numElts A m) (h2 : numElts B n) : numElts (A ×ˢ B) (m * n) := by
   rewrite [numElts_def] at h1     --h1 : I m ∼ A
   rewrite [numElts_def] at h2     --h2 : I n ∼ B
-  rewrite [numElts_def]           --Goal : I (m * n) ∼ A ×ₛ B
-  have h3 : I m ×ₛ I n ∼ A ×ₛ B := Theorem_8_1_2_1_set h1 h2
-  have h4 : I (m * n) ∼ I m ×ₛ I n := I_prod m n
-  show I (m * n) ∼ A ×ₛ B from Theorem_8_1_3_3 h4 h3
+  rewrite [numElts_def]           --Goal : I (m * n) ∼ A ×ˢ B
+  have h3 : I m ×ˢ I n ∼ A ×ˢ B := Theorem_8_1_2_1_set h1 h2
+  have h4 : I (m * n) ∼ I m ×ˢ I n := I_prod m n
+  show I (m * n) ∼ A ×ˢ B from Theorem_8_1_3_3 h4 h3
   done
 ```
 
-Our strategy for proving Theorem 7.4.4 will be to show that if `m` and `n` are relatively prime, then `set_rp_below (m * n) ∼ set_rp_below m ×ₛ set_rp_below n`.  Once again, we use a function from `Nat` to `Nat × Nat` to show that these sets are equinumerous.  This time, the function will map `a` to `(a % m, a % n)`.
+Our strategy for proving Theorem 7.4.4 will be to show that if `m` and `n` are relatively prime, then `set_rp_below (m * n) ∼ set_rp_below m ×ˢ set_rp_below n`.  Once again, we use a function from `Nat` to `Nat × Nat` to show that these sets are equinumerous.  This time, the function will map `a` to `(a % m, a % n)`.
 
 ```lean
 def mod_mod (m n a : Nat) : Nat × Nat := (a % m, a % n)
@@ -1459,7 +1466,7 @@ lemma Lemma_7_4_6 {a b c : Nat} :
     rel_prime (a * b) c ↔ rel_prime a c ∧ rel_prime b c := sorry
 ```
 
-Combining these with other theorems from Chapter 7, we can now use `mod_mod m n` to show that `set_rp_below (m * n) ∼ set_rp_below m ×ₛ set_rp_below n`.
+Combining these with other theorems from Chapter 7, we can now use `mod_mod m n` to show that `set_rp_below (m * n) ∼ set_rp_below m ×ˢ set_rp_below n`.
 
 ```lean
 lemma left_NeZero_of_mul {m n : Nat} (h : m * n ≠ 0) : NeZero m :=
@@ -1499,7 +1506,7 @@ lemma mod_elt_set_rp_below {a m : Nat} [NeZero m] (h1 : rel_prime m a) :
 
 lemma mod_mod_image {m n : Nat} (h1 : rel_prime m n) :
     image (mod_mod m n) (set_rp_below (m * n)) =
-      (set_rp_below m) ×ₛ (set_rp_below n) := by
+      (set_rp_below m) ×ˢ (set_rp_below n) := by
   apply Set.ext
   fix (b, c) : Nat × Nat
   apply Iff.intro
@@ -1527,7 +1534,7 @@ lemma mod_mod_image {m n : Nat} (h1 : rel_prime m n) :
       done
     done
   · -- (←)
-    assume h2 : (b, c) ∈ set_rp_below m ×ₛ set_rp_below n
+    assume h2 : (b, c) ∈ set_rp_below m ×ˢ set_rp_below n
     rewrite [set_prod_def, set_rp_below_def, set_rp_below_def] at h2
       --h2 : (rel_prime m b ∧ b < m) ∧ (rel_prime n c ∧ c < n)
     define
@@ -1560,7 +1567,7 @@ lemma mod_mod_image {m n : Nat} (h1 : rel_prime m n) :
   done
 
 lemma set_rp_below_prod {m n : Nat} (h1 : rel_prime m n) :
-    set_rp_below (m * n) ∼ (set_rp_below m) ×ₛ (set_rp_below n) := by
+    set_rp_below (m * n) ∼ (set_rp_below m) ×ˢ (set_rp_below n) := by
   rewrite [←mod_mod_image h1]
   show set_rp_below (m * n) ∼
     image (mod_mod m n) (set_rp_below (m * n)) from
@@ -1584,9 +1591,9 @@ theorem Theorem_7_4_4 {m n : Nat} (h1 : rel_prime m n) :
   have h3 : numElts (set_rp_below n) (phi n) := phi_is_numElts n
   have h4 : numElts (set_rp_below (m * n)) (phi (m * n)) :=
     phi_is_numElts (m * n)
-  have h5 : numElts (set_rp_below m ×ₛ set_rp_below n) (phi (m * n)) :=
+  have h5 : numElts (set_rp_below m ×ˢ set_rp_below n) (phi (m * n)) :=
     eq_numElts_of_equinum (set_rp_below_prod h1) h4
-  have h6 : numElts (set_rp_below m ×ₛ set_rp_below n) (phi m * phi n) :=
+  have h6 : numElts (set_rp_below m ×ˢ set_rp_below n) (phi m * phi n) :=
     numElts_prod h2 h3
   show phi (m * n) = phi m * phi n from Exercise_8_1_6b h5 h6
   done
@@ -1639,17 +1646,24 @@ theorem Exercise_8_1_6b {U : Type} {A : Set U} {m n : Nat}
 
 ::: {.numex arguments="7"}
 ```lean
-lemma neb_nrpb (m : Nat) : ∀ ⦃k : Nat⦄, k ≤ m →
-    num_elts_below (set_rp_below m) k = num_rp_below m k := sorry
+theorem equinum_of_same_num {U V : Type} {A : Set U} {B : Set V}
+    {n : Nat} (h1 : numElts A n) (h2 : numElts B n) : A ∼ B := sorry
 ```
 :::
 
 ::: {.numex arguments="8"}
 ```lean
+lemma neb_nrpb (m : Nat) : ∀ ⦃k : Nat⦄, k ≤ m →
+    num_elts_below (set_rp_below m) k = num_rp_below m k := sorry
+```
+:::
+
+::: {.numex arguments="9"}
+```lean
 --Hint:  You might find it helpful to apply the theorem div_mod_char
 --from the exercises of Section 6.4.
 lemma qr_image (m n : Nat) :
-    image (qr n) (I (m * n)) = I m ×ₛ I n := sorry
+    image (qr n) (I (m * n)) = I m ×ˢ I n := sorry
 ```
 :::
 
@@ -1677,7 +1691,7 @@ noncomputable def func_union {U V : Type} {A C : Set U}
 
 Note that in the definition of `func_union`, we have `test : x.val ∈ A` in the `then` clause and `test : x.val ∉ A` in the `else` clause.  If `x.val ∈ A` then the value of `func_union f g x` is determined by `f`, and if `x.val ∉ A` then it is determined by `g`.  The next two exercises ask you to prove properties of this function
 
-::: {.numex arguments="9"}
+::: {.numex arguments="10"}
 ```lean
 lemma func_union_one_one {U V : Type} {A C : Set U}
     {f : A → V} {g : C → V} (h1 : empty (range f ∩ range g))
@@ -1686,7 +1700,7 @@ lemma func_union_one_one {U V : Type} {A C : Set U}
 ```
 :::
 
-::: {.numex arguments="10"}
+::: {.numex arguments="11"}
 ```lean
 lemma func_union_range {U V : Type} {A C : Set U}
     (f : A → V) (g : C → V) (h : empty (A ∩ C)) :
@@ -1694,7 +1708,7 @@ lemma func_union_range {U V : Type} {A C : Set U}
 ```
 :::
 
-::: {.numex arguments="11"}
+::: {.numex arguments="12"}
 ```lean
 --Hint:  Use the last two exercises.
 theorem Theorem_8_1_2_2
@@ -1704,13 +1718,13 @@ theorem Theorem_8_1_2_2
 ```
 :::
 
-::: {.numex arguments="12"}
+::: {.numex arguments="13"}
 ```lean
 lemma shift_I_equinum (n m : Nat) : I m ∼ ↑(I (n + m) \ I n) := sorry
 ```
 :::
 
-::: {.numex arguments="13"}
+::: {.numex arguments="14"}
 ```lean
 theorem Theorem_8_1_7 {U : Type} {A B : Set U} {n m : Nat}
     (h1 : empty (A ∩ B)) (h2 : numElts A n) (h3 : numElts B m) :
@@ -1718,45 +1732,53 @@ theorem Theorem_8_1_7 {U : Type} {A B : Set U} {n m : Nat}
 ```
 :::
 
-::: {.numex arguments="14"}
+::: {.numex arguments="15"}
 ```lean
 theorem equinum_sub {U V : Type} {A C : Set U} {B : Set V}
     (h1 : A ∼ B) (h2 : C ⊆ A) : ∃ (D : Set V), D ⊆ B ∧ C ∼ D := sorry
 ```
 :::
 
-::: {.numex arguments="15"}
+::: {.numex arguments="16"}
 ```lean
 theorem Exercise_8_1_8b {U : Type} {A B : Set U}
     (h1 : finite A) (h2 : B ⊆ A) : finite B := sorry
 ```
 :::
 
-::: {.numex arguments="16"}
+::: {.numex arguments="17"}
 ```lean
 theorem finite_bdd {A : Set Nat} (h : finite A) :
     ∃ (m : Nat), ∀ n ∈ A, n < m := sorry
 ```
 :::
 
-::: {.numex arguments="17"}
+::: {.numex arguments="18"}
 ```lean
 lemma N_not_finite : ¬finite Nat := sorry
 ```
 :::
 
-::: {.numex arguments="18"}
+::: {.numex arguments="19"}
 ```lean
 theorem denum_not_finite (U : Type)
     (h : denum U) : ¬finite U := sorry
 ```
 :::
 
-::: {.numex arguments="19"}
+::: {.numex arguments="20"}
 ```lean
 --Hint:  Use Like_Exercise_6_2_16 from the exercises of Section 6.2.
 theorem Exercise_6_2_16 {U : Type} {f : U → U}
     (h1 : one_to_one f) (h2 : finite U) : onto f := sorry
+```
+:::
+
+::: {.numex arguments="21"}
+```lean
+theorem set_induc {U : Type} {P : Set U → Prop} (h1 : P ∅)
+    (h2 : ∀ (A : Set U) (a : U), P A → P (A ∪ {a})) :
+    ∀ (A : Set U), finite A → P A := sorry
 ```
 :::
 
@@ -1768,15 +1790,15 @@ Section 8.2 of *HTPI* shows that many set-theoretic operations, when applied to 
 theorem NxN_denum : denum (Nat × Nat) := Theorem_8_1_3_2 NxN_equinum_N
 
 theorem Theorem_8_2_1_1 {U V : Type} {A : Set U} {B : Set V}
-    (h1 : ctble A) (h2 : ctble B) : ctble (A ×ₛ B) := by
+    (h1 : ctble A) (h2 : ctble B) : ctble (A ×ˢ B) := by
   rewrite [ctble_iff_set_nat_equinum] at h1
   rewrite [ctble_iff_set_nat_equinum] at h2
   obtain (J : Set Nat) (h3 : J ∼ A) from h1
   obtain (K : Set Nat) (h4 : K ∼ B) from h2
-  have h5 : J ×ₛ K ∼ A ×ₛ B := Theorem_8_1_2_1_set h3 h4
+  have h5 : J ×ˢ K ∼ A ×ˢ B := Theorem_8_1_2_1_set h3 h4
   have h6 : ctble (Nat × Nat) := Or.inr NxN_denum
-  have h7 : ctble (J ×ₛ K) := ctble_set_of_ctble_type h6 (J ×ₛ K)
-  show ctble (A ×ₛ B) from ctble_of_ctble_equinum h5 h7
+  have h7 : ctble (J ×ˢ K) := ctble_set_of_ctble_type h6 (J ×ˢ K)
+  show ctble (A ×ˢ B) from ctble_of_ctble_equinum h5 h7
   done
 ```
 
@@ -2006,7 +2028,7 @@ lemma sbl_base {U : Type} (A : Set U) : seq_by_length A 0 = {[]} := by
   done
 ```
 
-For the induction step, the key idea is that `A ×ₛ (seq_by_length A n) ∼ seq_by_length A (n + 1)`.  To prove this, we define a function `seq_cons U` that matches up `A ×ₛ (seq_by_length A n)` with `seq_by_length A (n + 1)`.
+For the induction step, the key idea is that `A ×ˢ (seq_by_length A n) ∼ seq_by_length A (n + 1)`.  To prove this, we define a function `seq_cons U` that matches up `A ×ˢ (seq_by_length A n)` with `seq_by_length A (n + 1)`.
 
 ```lean
 def seq_cons (U : Type) (p : U × (List U)) : List U := p.1 :: p.2
@@ -2024,15 +2046,15 @@ lemma seq_cons_one_one (U : Type) : one_to_one (seq_cons U) := by
   done
 
 lemma seq_cons_image {U : Type} (A : Set U) (n : Nat) :
-    image (seq_cons U) (A ×ₛ (seq_by_length A n)) =
+    image (seq_cons U) (A ×ˢ (seq_by_length A n)) =
       seq_by_length A (n + 1) := sorry
 
 lemma Lemma_8_2_4_1 {U : Type} (A : Set U) (n : Nat) :
-    A ×ₛ (seq_by_length A n) ∼ seq_by_length A (n + 1) := by
+    A ×ˢ (seq_by_length A n) ∼ seq_by_length A (n + 1) := by
   rewrite [←seq_cons_image A n]
-  show A ×ₛ seq_by_length A n ∼
-    image (seq_cons U) (A ×ₛ seq_by_length A n) from equinum_image
-    (one_one_on_of_one_one (seq_cons_one_one U) (A ×ₛ (seq_by_length A n)))
+  show A ×ˢ seq_by_length A n ∼
+    image (seq_cons U) (A ×ˢ seq_by_length A n) from equinum_image
+    (one_one_on_of_one_one (seq_cons_one_one U) (A ×ˢ (seq_by_length A n)))
   done
 ```
 
@@ -2053,9 +2075,9 @@ lemma Lemma_8_2_4_2 {U : Type} {A : Set U} (h1 : ctble A) :
   · -- Induction Step
     fix n : Nat
     assume ih : ctble (seq_by_length A n)
-    have h2 : A ×ₛ (seq_by_length A n) ∼ seq_by_length A (n + 1) :=
+    have h2 : A ×ˢ (seq_by_length A n) ∼ seq_by_length A (n + 1) :=
       Lemma_8_2_4_1 A n
-    have h3 : ctble (A ×ₛ (seq_by_length A n)) := Theorem_8_2_1_1 h1 ih
+    have h3 : ctble (A ×ˢ (seq_by_length A n)) := Theorem_8_2_1_1 h1 ih
     show ctble (seq_by_length A (n + 1)) from ctble_of_ctble_equinum h2 h3
     done
   done
@@ -2172,6 +2194,10 @@ As a consequence of Theorem 8.2.5, *HTPI* shows that $\mathbb{R}$ is uncountable
 
 ::: {.numex arguments="1"}
 ```lean
+--Note that in the following lemma, stating the conclusion in the form
+--`ctble ↑{a, b}` results in an error, because Lean is unable to figure out
+--that `{a, b}` has type `Set U`.  So in the statement of the lemma below,
+--we have helped Lean out by specifying the type of `{a, b}` explicitly.
 lemma pair_ctble {U : Type}
     (a b : U) : ctble ↑({a, b} : Set U) := sorry
 ```
@@ -2195,14 +2221,14 @@ lemma remove_empty_union_eq {U : Type} (F : Set (Set U)) :
 ::: {.numex arguments="4"}
 ```lean
 lemma seq_cons_image {U : Type} (A : Set U) (n : Nat) :
-    image (seq_cons U) (A ×ₛ (seq_by_length A n)) =
+    image (seq_cons U) (A ×ˢ (seq_by_length A n)) =
       seq_by_length A (n + 1) := sorry
 ```
 :::
 
 ::: {.numex arguments="5"}
 ```lean
---Hint:  Apply Theorem_8_2_4 to the set Univ U.
+--Hint:  Apply Theorem_8_2_4 to the set Set.univ.
 theorem Theorem_8_2_4_type {U : Type}
     (h : ctble U) : ctble (List U) := sorry
 ```
@@ -2253,7 +2279,7 @@ theorem unctbly_many_inf_set_nat :
 ::: {.numex arguments="11"}
 ```lean
 theorem Exercise_8_2_8 {U : Type} {A B : Set U}
-    (h : empty (A ∩ B)) : 𝒫 (A ∪ B) ∼ 𝒫 A ×ₛ 𝒫 B := sorry
+    (h : empty (A ∩ B)) : 𝒫 (A ∪ B) ∼ 𝒫 A ×ˢ 𝒫 B := sorry
 ```
 :::
 

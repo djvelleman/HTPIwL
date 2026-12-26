@@ -1369,29 +1369,29 @@ def num_rp_below (m k : Nat) : Nat :=
                 else num_rp_below m j
 ```
 
-This is the first time we have used an `if ... then ... else` expression in a Lean definition.  To prove theorems about such expressions, we will need two theorems from Lean's library, `if_pos` and `if_neg`.  The `#check` command tells us what they say:
+This is the first time we have used an `if ... then ... else` expression in a Lean definition.  To prove theorems about such expressions, we will need two theorems from Lean's library, `ite_eq_left` and `ite_eq_right`.  (`ite` stands for "if ... then ... else.")  The `#check` command tells us what they say:
 
 ::: {.ind}
 ```
-@if_pos : ∀ {c : Prop} {h : Decidable c},
+@ite_eq_left : ∀ {c : Prop} {h : Decidable c},
           c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = t
-          
-@if_neg : ∀ {c : Prop} {h : Decidable c},
+
+@ite_eq_right : ∀ {c : Prop} {h : Decidable c},
           ¬c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = e
 ```
 :::
 
-Ignoring the implicit arguments, this tells us that if `hc` is a proof of a proposition `c`, then `if_pos hc` is a proof of `(if c then t else e) = t`, and if `hnc` is a proof of `¬c`, then `if_neg hnc` is a proof of `(if c then t else e) = e`.  (Technically, the implicit arguments say that `c` must be a "decidable" proposition, but we won't worry about that detail.)  We often use these theorems to evaluate an expression of the form `if c then t else e` as either `t` or `e`, depending on whether `c` is true or false.
+Ignoring the implicit arguments, this tells us that if `hc` is a proof of a proposition `c`, then `ite_eq_left hc` is a proof of `(if c then t else e) = t`, and if `hnc` is a proof of `¬c`, then `ite_eq_right hnc` is a proof of `(if c then t else e) = e`.  (Technically, the implicit arguments say that `c` must be a "decidable" proposition, but we won't worry about that detail.)  We often use these theorems to evaluate an expression of the form `if c then t else e` as either `t` or `e`, depending on whether `c` is true or false.
 
 ```lean
 lemma num_rp_below_base {m : Nat} :
     num_rp_below m 0 = 0 := by rfl
 
 lemma num_rp_below_step_rp {m j : Nat} (h : rel_prime m j) :
-    num_rp_below m (j + 1) = (num_rp_below m j) + 1 := if_pos h
+    num_rp_below m (j + 1) = (num_rp_below m j) + 1 := ite_eq_left h
 
 lemma num_rp_below_step_not_rp {m j : Nat} (h : ¬rel_prime m j) :
-    num_rp_below m (j + 1) = num_rp_below m j := if_neg h
+    num_rp_below m (j + 1) = num_rp_below m j := ite_eq_right h
 ```
 
 We can now use `num_rp_below` to define the totient function.
@@ -1445,10 +1445,10 @@ One of the key ideas in the proof of Theorem 7.4.2 in *HTPI* involves computing 
 def F (m i : Nat) : ZMod m := if gcd m i = 1 then [i]_m else [1]_m
 
 lemma F_rp_def {m i : Nat} (h : rel_prime m i) :
-    F m i = [i]_m := if_pos h
+    F m i = [i]_m := ite_eq_left h
 
 lemma F_not_rp_def {m i : Nat} (h : ¬rel_prime m i) :
-    F m i = [1]_m := if_neg h
+    F m i = [1]_m := ite_eq_right h
 ```
 
 Note that `F` is defined as a function of two natural numbers, `m` and `i`, but as we discussed in Section 5.4, it follows that the partial application `F m` is a function from `Nat` to `ZMod m`.
@@ -1836,7 +1836,7 @@ lemma swap_fst (u v : Nat) : swap u v u = v := by
   define : swap u v u
     --Goal : (if u = u then v else if u = v then u else u) = v
   have h : u = u := by rfl
-  rewrite [if_pos h]
+  rewrite [ite_eq_left h]
   rfl
   done
 
@@ -1978,7 +1978,7 @@ There is one more theorem that is proven in Section 7.4 of *HTPI*: Theorem 7.4.4
 ```lean
 --Hint:  Use induction.
 --For the base case, compute [a]_m ^ 0 * [1]_m in two ways:
---by Theorem_7_3_6_7, [a] ^ 0 * [1]_m = [a]_m ^ 0
+--by Theorem_7_3_6_7, [a]_m ^ 0 * [1]_m = [a]_m ^ 0
 --by ring, [a]_m ^ 0 * [1]_m = [1]_m.
 lemma Exercise_7_4_5_Int (m : Nat) (a : Int) :
     ∀ (n : Nat), [a]_m ^ n = [a ^ n]_m := sorry

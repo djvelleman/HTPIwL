@@ -1466,13 +1466,13 @@ $$
 <section id="exercises-3" class="level3">
 <h3 class="anchored" data-anchor-id="exercises-3">Exercises</h3>
 <div class="numex" data-arguments="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb102"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a><span class="co">--Hint: Use Exercise_6_1_16a1 and Exercise_6_1_16a2.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb102"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a><span class="co">--Hint: Use Exercise_6_1_16a1 and Exercise_6_1_16a2</span></span>
 <span id="cb102-2"><a href="#cb102-2" aria-hidden="true" tabindex="-1"></a><span class="co">--from the exercises of Section 6.1.</span></span>
 <span id="cb102-3"><a href="#cb102-3" aria-hidden="true" tabindex="-1"></a><span class="kw">lemma</span> sq_even_iff_even (n : Nat) :</span>
 <span id="cb102-4"><a href="#cb102-4" aria-hidden="true" tabindex="-1"></a>    nat_even (n * n) ↔ nat_even n := <span class="cn">sorry</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="numex" data-arguments="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb103"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a><span class="co">--This theorem proves that the square root of 6 is irrational</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb103"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a><span class="co">--This theorem proves that the square root of 6 is irrational.</span></span>
 <span id="cb103-2"><a href="#cb103-2" aria-hidden="true" tabindex="-1"></a><span class="kw">theorem</span> Exercise_6_4_4a :</span>
 <span id="cb103-3"><a href="#cb103-3" aria-hidden="true" tabindex="-1"></a>    ¬∃ (q p : Nat), p * p = 6 * (q * q) ∧ q ≠ 0 := <span class="cn">sorry</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -1680,7 +1680,7 @@ $$
 <p>We could now try to prove that if <code>f : A → A → A</code> and <code>B : Set A</code>, then <code>cumul_image2 f B</code> is the closure of <code>B</code> under <code>f</code>. However, this approach doesn’t work, because <code>cumul_image2 f B</code> might not be closed under <code>f</code>.</p>
 <p>Here is an incorrect informal argument that <code>cumul_image2 f B</code> is closed under <code>f</code>. Suppose <code>x</code> and <code>y</code> are elements of <code>cumul_image2 f B</code>. This means that we can choose some natural number <code>n</code> such that <code>x ∈ rep_image2 f n B</code> and <code>y ∈ rep_image2 f n B</code>. This implies that <code>f x y ∈ image2 f (rep_image2 f n B) = rep_image2 f (n + 1) B</code>, so <code>f x y ∈ cumul_image2 f B</code>.</p>
 <p>Find the mistake in this informal argument by trying to turn it into a proof in Lean:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb124"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb124-1"><a href="#cb124-1" aria-hidden="true" tabindex="-1"></a><span class="co">--You won't be able to complete this proof</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb124"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb124-1"><a href="#cb124-1" aria-hidden="true" tabindex="-1"></a><span class="co">--You won't be able to complete this proof.</span></span>
 <span id="cb124-2"><a href="#cb124-2" aria-hidden="true" tabindex="-1"></a><span class="kw">theorem</span> Exercise_6_5_6 {A : <span class="kw">Type</span>} (f : A → A → A) (B : Set A) :</span>
 <span id="cb124-3"><a href="#cb124-3" aria-hidden="true" tabindex="-1"></a>    closed2 f (cumul_image2 f B) := <span class="cn">sorry</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>3. In this exercise, we fix the mistake in the attempted proof in the previous exercise. Instead of repeatedly taking the image of a set, we repeatedly take the union of a set with its image:</p>

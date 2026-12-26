@@ -1357,23 +1357,23 @@ Int.emod_nonneg : ∀ (a : ℤ) {b : ℤ}, b ≠ 0 → 0 ≤ a % b</code></pre>
 <span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>    | 0 =&gt; 0</span>
 <span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>    | j + 1 =&gt; if gcd m j = 1 then (num_rp_below m j) + 1</span>
 <span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>                else num_rp_below m j</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This is the first time we have used an <code>if ... then ... else</code> expression in a Lean definition. To prove theorems about such expressions, we will need two theorems from Lean’s library, <code>if_pos</code> and <code>if_neg</code>. The <code>#check</code> command tells us what they say:</p>
+<p>This is the first time we have used an <code>if ... then ... else</code> expression in a Lean definition. To prove theorems about such expressions, we will need two theorems from Lean’s library, <code>ite_eq_left</code> and <code>ite_eq_right</code>. (<code>ite</code> stands for “if … then … else.”) The <code>#check</code> command tells us what they say:</p>
 <div class="ind">
-<pre><code>@if_pos : ∀ {c : Prop} {h : Decidable c},
+<pre><code>@ite_eq_left : ∀ {c : Prop} {h : Decidable c},
           c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = t
-          
-@if_neg : ∀ {c : Prop} {h : Decidable c},
+
+@ite_eq_right : ∀ {c : Prop} {h : Decidable c},
           ¬c → ∀ {α : Sort u_1} {t e : α}, (if c then t else e) = e</code></pre>
 </div>
-<p>Ignoring the implicit arguments, this tells us that if <code>hc</code> is a proof of a proposition <code>c</code>, then <code>if_pos hc</code> is a proof of <code>(if c then t else e) = t</code>, and if <code>hnc</code> is a proof of <code>¬c</code>, then <code>if_neg hnc</code> is a proof of <code>(if c then t else e) = e</code>. (Technically, the implicit arguments say that <code>c</code> must be a “decidable” proposition, but we won’t worry about that detail.) We often use these theorems to evaluate an expression of the form <code>if c then t else e</code> as either <code>t</code> or <code>e</code>, depending on whether <code>c</code> is true or false.</p>
+<p>Ignoring the implicit arguments, this tells us that if <code>hc</code> is a proof of a proposition <code>c</code>, then <code>ite_eq_left hc</code> is a proof of <code>(if c then t else e) = t</code>, and if <code>hnc</code> is a proof of <code>¬c</code>, then <code>ite_eq_right hnc</code> is a proof of <code>(if c then t else e) = e</code>. (Technically, the implicit arguments say that <code>c</code> must be a “decidable” proposition, but we won’t worry about that detail.) We often use these theorems to evaluate an expression of the form <code>if c then t else e</code> as either <code>t</code> or <code>e</code>, depending on whether <code>c</code> is true or false.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="kw">lemma</span> num_rp_below_base {m : Nat} :</span>
 <span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a>    num_rp_below m 0 = 0 := <span class="kw">by</span> <span class="kw">rfl</span></span>
 <span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a><span class="kw">lemma</span> num_rp_below_step_rp {m j : Nat} (h : rel_prime m j) :</span>
-<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>    num_rp_below m (j + 1) = (num_rp_below m j) + 1 := if_pos h</span>
+<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>    num_rp_below m (j + 1) = (num_rp_below m j) + 1 := ite_eq_left h</span>
 <span id="cb79-6"><a href="#cb79-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb79-7"><a href="#cb79-7" aria-hidden="true" tabindex="-1"></a><span class="kw">lemma</span> num_rp_below_step_not_rp {m j : Nat} (h : ¬rel_prime m j) :</span>
-<span id="cb79-8"><a href="#cb79-8" aria-hidden="true" tabindex="-1"></a>    num_rp_below m (j + 1) = num_rp_below m j := if_neg h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb79-8"><a href="#cb79-8" aria-hidden="true" tabindex="-1"></a>    num_rp_below m (j + 1) = num_rp_below m j := ite_eq_right h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>We can now use <code>num_rp_below</code> to define the totient function.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb80"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> phi (m : Nat) : Nat := num_rp_below m m</span>
 <span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -1411,10 +1411,10 @@ Int.emod_nonneg : ∀ (a : ℤ) {b : ℤ}, b ≠ 0 → 0 ≤ a % b</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb83"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> F (m i : Nat) : ZMod m := if gcd m i = 1 then [i]_m else [1]_m</span>
 <span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a><span class="kw">lemma</span> F_rp_def {m i : Nat} (h : rel_prime m i) :</span>
-<span id="cb83-4"><a href="#cb83-4" aria-hidden="true" tabindex="-1"></a>    F m i = [i]_m := if_pos h</span>
+<span id="cb83-4"><a href="#cb83-4" aria-hidden="true" tabindex="-1"></a>    F m i = [i]_m := ite_eq_left h</span>
 <span id="cb83-5"><a href="#cb83-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb83-6"><a href="#cb83-6" aria-hidden="true" tabindex="-1"></a><span class="kw">lemma</span> F_not_rp_def {m i : Nat} (h : ¬rel_prime m i) :</span>
-<span id="cb83-7"><a href="#cb83-7" aria-hidden="true" tabindex="-1"></a>    F m i = [1]_m := if_neg h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb83-7"><a href="#cb83-7" aria-hidden="true" tabindex="-1"></a>    F m i = [1]_m := ite_eq_right h</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Note that <code>F</code> is defined as a function of two natural numbers, <code>m</code> and <code>i</code>, but as we discussed in Section 5.4, it follows that the partial application <code>F m</code> is a function from <code>Nat</code> to <code>ZMod m</code>.</p>
 <p>Now consider the product <code>(F m 0) * (F m 1) * ... * (F m (m - 1))</code>; we will call this the <em><code>F</code>-product</em>. If <code>m</code> and <code>i</code> are not relatively prime, then <code>F m i = [1]_m</code>, and since <code>[1]_m</code> is the multiplicative identity element of <code>ZMod m</code>, the factor <code>F m i</code> contributes nothing to the product. Thus, the <code>F</code>-product is equal to the product of the factors <code>F m i</code> for which <code>m</code> and <code>i</code> are relatively prime. But for those values of <code>i</code>, <code>F m i = [i]_m</code>, so the product is equal to the product of all congruence classes <code>[i]_m</code> with <code>m</code> and <code>i</code> relatively prime. By <code>Theorem_7_3_7</code>, that is the product of all invertible congruence classes.</p>
 <p>To express the <code>F</code>-product in Lean, we imitate our approach to summations, as described in Chapter 6. We begin by defining <code>prod_seq j k f</code> to be the product of a sequence of <code>j</code> consecutive values of the function <code>f</code>, starting with <code>f k</code>:</p>
@@ -1704,7 +1704,7 @@ Int.emod_nonneg : ∀ (a : ℤ) {b : ℤ}, b ≠ 0 → 0 ≤ a % b</code></pre>
 <span id="cb106-5"><a href="#cb106-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">define</span> : <span class="kw">swap</span> u v u</span>
 <span id="cb106-6"><a href="#cb106-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">--Goal : (if u = u then v else if u = v then u else u) = v</span></span>
 <span id="cb106-7"><a href="#cb106-7" aria-hidden="true" tabindex="-1"></a>  <span class="kw">have</span> h : u = u := <span class="kw">by</span> <span class="kw">rfl</span></span>
-<span id="cb106-8"><a href="#cb106-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">rewrite</span> [if_pos h]</span>
+<span id="cb106-8"><a href="#cb106-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">rewrite</span> [ite_eq_left h]</span>
 <span id="cb106-9"><a href="#cb106-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">rfl</span></span>
 <span id="cb106-10"><a href="#cb106-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">done</span></span>
 <span id="cb106-11"><a href="#cb106-11" aria-hidden="true" tabindex="-1"></a></span>
@@ -1826,7 +1826,7 @@ Int.emod_nonneg : ∀ (a : ℤ) {b : ℤ}, b ≠ 0 → 0 ≤ a % b</code></pre>
 <div class="numex" data-arguments="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb111"><pre class="sourceCode lean code-with-copy"><code class="sourceCode lean"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a><span class="co">--Hint:  Use induction.</span></span>
 <span id="cb111-2"><a href="#cb111-2" aria-hidden="true" tabindex="-1"></a><span class="co">--For the base case, compute [a]_m ^ 0 * [1]_m in two ways:</span></span>
-<span id="cb111-3"><a href="#cb111-3" aria-hidden="true" tabindex="-1"></a><span class="co">--by Theorem_7_3_6_7, [a] ^ 0 * [1]_m = [a]_m ^ 0</span></span>
+<span id="cb111-3"><a href="#cb111-3" aria-hidden="true" tabindex="-1"></a><span class="co">--by Theorem_7_3_6_7, [a]_m ^ 0 * [1]_m = [a]_m ^ 0</span></span>
 <span id="cb111-4"><a href="#cb111-4" aria-hidden="true" tabindex="-1"></a><span class="co">--by ring, [a]_m ^ 0 * [1]_m = [1]_m.</span></span>
 <span id="cb111-5"><a href="#cb111-5" aria-hidden="true" tabindex="-1"></a><span class="kw">lemma</span> Exercise_7_4_5_Int (m : Nat) (a : Int) :</span>
 <span id="cb111-6"><a href="#cb111-6" aria-hidden="true" tabindex="-1"></a>    ∀ (n : Nat), [a]_m ^ n = [a ^ n]_m := <span class="cn">sorry</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

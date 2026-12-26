@@ -107,7 +107,7 @@ If you also have `h1 : P`, then `h h1` is a proof of `Q`.  (See also the `contra
 
 #### `h : P ∨ Q`
 
-The tactic `by_cases on h` will initiate a proof by cases; in case 1, `h` will be changed to `h : P`, and in case 2 it will be changed to `h : Q`.  If you want to preserve the original `h`, then `by_cases on h with h1` will introduce new givens `h1 : P` in case 1 and `h1 : Q` in case 2; `by_cases on h with h1, h2` will will introduce new givens `h1 : P` in case 1 and `h2 : Q` in case 2.  (There is further information about [proof by cases](#cases) below.)
+The tactic `by_cases on h` will initiate a proof by cases; in case 1, `h` will be changed to `h : P`, and in case 2 it will be changed to `h : Q`.  If you want to preserve the original `h`, then `by_cases on h with h1` will introduce new givens `h1 : P` in case 1 and `h1 : Q` in case 2; `by_cases on h with h1 h2` will will introduce new givens `h1 : P` in case 1 and `h2 : Q` in case 2.  (There is further information about [proof by cases](#cases) below.)
 
 If you have `h1 : ¬P`, then `disj_syll h h1` will change `h` to `h : Q`; if you want to preserve the original `h`, then `disj_syll h h1 with h2` will introduce the new given `h2 : Q`.  Similarly, if you have `h1 : ¬Q`, then `disj_syll h h1` will change `h` to `h : P`, and `disj_syll h h1 with h2` will introduce the new given `h2 : P`.
 
@@ -139,7 +139,7 @@ The tactic `contradict h1 with h` is shorthand for `by_contra h; contradict h1`.
 
 #### Proof by Cases {id="cases"}
 
-If you have `h : P ∨ Q`, then the tactic `by_cases on h` will break your proof into two cases based on `h`.  In case 1, `h` will be changed to `h : P`, and in case 2, it will be changed to `h : Q`.  The tactic `by_cases on h with h1` will introduce new givens `h1 : P` in case 1 and `h1 : Q` in case 2.  The tactic `by cases on h with h1, h2` will introduce new givens `h1 : P` in case 1 and `h2 : Q` in case 2.
+If you have `h : P ∨ Q`, then the tactic `by_cases on h` will break your proof into two cases based on `h`.  In case 1, `h` will be changed to `h : P`, and in case 2, it will be changed to `h : Q`.  The tactic `by_cases on h with h1` will introduce new givens `h1 : P` in case 1 and `h1 : Q` in case 2.  The tactic `by_cases on h with h1 h2` will introduce new givens `h1 : P` in case 1 and `h2 : Q` in case 2.
 
 Another way to initiate a proof by cases is with the tactic `by_cases h : P`, which will introduce the new givens `h : P` in case 1 and `h : ¬P` in case 2.
 

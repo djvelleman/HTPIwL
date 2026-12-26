@@ -473,7 +473,7 @@ $$
 </section>
 <section id="h-p-q-2" class="level4">
 <h4 class="anchored" data-anchor-id="h-p-q-2"><code>h : P ∨ Q</code></h4>
-<p>The tactic <code>by_cases on h</code> will initiate a proof by cases; in case 1, <code>h</code> will be changed to <code>h : P</code>, and in case 2 it will be changed to <code>h : Q</code>. If you want to preserve the original <code>h</code>, then <code>by_cases on h with h1</code> will introduce new givens <code>h1 : P</code> in case 1 and <code>h1 : Q</code> in case 2; <code>by_cases on h with h1, h2</code> will will introduce new givens <code>h1 : P</code> in case 1 and <code>h2 : Q</code> in case 2. (There is further information about <a href="#cases">proof by cases</a> below.)</p>
+<p>The tactic <code>by_cases on h</code> will initiate a proof by cases; in case 1, <code>h</code> will be changed to <code>h : P</code>, and in case 2 it will be changed to <code>h : Q</code>. If you want to preserve the original <code>h</code>, then <code>by_cases on h with h1</code> will introduce new givens <code>h1 : P</code> in case 1 and <code>h1 : Q</code> in case 2; <code>by_cases on h with h1 h2</code> will will introduce new givens <code>h1 : P</code> in case 1 and <code>h2 : Q</code> in case 2. (There is further information about <a href="#cases">proof by cases</a> below.)</p>
 <p>If you have <code>h1 : ¬P</code>, then <code>disj_syll h h1</code> will change <code>h</code> to <code>h : Q</code>; if you want to preserve the original <code>h</code>, then <code>disj_syll h h1 with h2</code> will introduce the new given <code>h2 : Q</code>. Similarly, if you have <code>h1 : ¬Q</code>, then <code>disj_syll h h1</code> will change <code>h</code> to <code>h : P</code>, and <code>disj_syll h h1 with h2</code> will introduce the new given <code>h2 : P</code>.</p>
 </section>
 <section id="h-p-q-3" class="level4">
@@ -503,7 +503,7 @@ $$
 </section>
 <section id="cases" class="level4">
 <h4 class="anchored" data-anchor-id="cases">Proof by Cases</h4>
-<p>If you have <code>h : P ∨ Q</code>, then the tactic <code>by_cases on h</code> will break your proof into two cases based on <code>h</code>. In case 1, <code>h</code> will be changed to <code>h : P</code>, and in case 2, it will be changed to <code>h : Q</code>. The tactic <code>by_cases on h with h1</code> will introduce new givens <code>h1 : P</code> in case 1 and <code>h1 : Q</code> in case 2. The tactic <code>by cases on h with h1, h2</code> will introduce new givens <code>h1 : P</code> in case 1 and <code>h2 : Q</code> in case 2.</p>
+<p>If you have <code>h : P ∨ Q</code>, then the tactic <code>by_cases on h</code> will break your proof into two cases based on <code>h</code>. In case 1, <code>h</code> will be changed to <code>h : P</code>, and in case 2, it will be changed to <code>h : Q</code>. The tactic <code>by_cases on h with h1</code> will introduce new givens <code>h1 : P</code> in case 1 and <code>h1 : Q</code> in case 2. The tactic <code>by_cases on h with h1 h2</code> will introduce new givens <code>h1 : P</code> in case 1 and <code>h2 : Q</code> in case 2.</p>
 <p>Another way to initiate a proof by cases is with the tactic <code>by_cases h : P</code>, which will introduce the new givens <code>h : P</code> in case 1 and <code>h : ¬P</code> in case 2.</p>
 </section>
 </section>
