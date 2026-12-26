@@ -1998,16 +1998,10 @@ $$
 <span id="cb122-10"><a href="#cb122-10" aria-hidden="true" tabindex="-1"></a>  <span class="kw">have</span> h5 : n ∈ D ↔ n ∉ f n := <span class="kw">by</span> <span class="kw">rfl</span></span>
 <span id="cb122-11"><a href="#cb122-11" aria-hidden="true" tabindex="-1"></a>  <span class="kw">have</span> h6 : f n = F nJ := fe_elt F ∅ nJ</span>
 <span id="cb122-12"><a href="#cb122-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">rewrite</span> [h6, h4] <span class="kw">at</span> h5      <span class="co">--h5 : n ∈ D ↔ n ∉ D</span></span>
-<span id="cb122-13"><a href="#cb122-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">by_cases</span> h7 : n ∈ D</span>
-<span id="cb122-14"><a href="#cb122-14" aria-hidden="true" tabindex="-1"></a>  · <span class="co">-- Case 1. h7 : n ∈ D</span></span>
-<span id="cb122-15"><a href="#cb122-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">contradict</span> h7</span>
-<span id="cb122-16"><a href="#cb122-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">show</span> n ∉ D <span class="kw">from</span> h5.ltr h7</span>
-<span id="cb122-17"><a href="#cb122-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">done</span></span>
-<span id="cb122-18"><a href="#cb122-18" aria-hidden="true" tabindex="-1"></a>  · <span class="co">-- Case 2. h7 : n ∉ D</span></span>
-<span id="cb122-19"><a href="#cb122-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">contradict</span> h7</span>
-<span id="cb122-20"><a href="#cb122-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">show</span> n ∈ D <span class="kw">from</span> h5.rtl h7</span>
-<span id="cb122-21"><a href="#cb122-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">done</span></span>
-<span id="cb122-22"><a href="#cb122-22" aria-hidden="true" tabindex="-1"></a>  <span class="kw">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb122-13"><a href="#cb122-13" aria-hidden="true" tabindex="-1"></a>  <span class="kw">bicond_neg</span> <span class="kw">at</span> h5            <span class="co">--h5 : ¬(n ∉ D ↔ n ∉ D)</span></span>
+<span id="cb122-14"><a href="#cb122-14" aria-hidden="true" tabindex="-1"></a>  <span class="kw">have</span> h7 : n ∉ D ↔ n ∉ D := <span class="kw">by</span> <span class="kw">rfl</span></span>
+<span id="cb122-15"><a href="#cb122-15" aria-hidden="true" tabindex="-1"></a>  <span class="kw">show</span> False <span class="kw">from</span> h5 h7</span>
+<span id="cb122-16"><a href="#cb122-16" aria-hidden="true" tabindex="-1"></a>  <span class="kw">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>As a consequence of Theorem 8.2.5, <em>HTPI</em> shows that <span class="math inline">\(\mathbb{R}\)</span> is uncountable. The proof is not hard, but it requires facts about the decimal expansions of real numbers. Developing those facts in Lean would take us too far afield, so we will skip the proof.</p>
 <section id="exercises-2" class="level3">
 <h3 class="anchored" data-anchor-id="exercises-2">Exercises</h3>
